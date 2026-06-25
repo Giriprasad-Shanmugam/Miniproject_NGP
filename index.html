@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Selection Portal</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#003366;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:left;
+}
+
+th{
+    background:#003366;
+    color:white;
+}
+
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    padding:8px 15px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#218838;
+}
+
+.locked{
+    color:red;
+    font-weight:bold;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+}
+
+.modal-content{
+    background:white;
+    width:90%;
+    max-width:600px;
+    margin:40px auto;
+    padding:20px;
+    border-radius:10px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+}
+
+.close{
+    float:right;
+    cursor:pointer;
+    font-size:24px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h2{
+    margin:0;
+    color:#003366;
+}
+
+.search-box{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    margin-bottom:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>Department of Biomedical Engineering</h2>
+<h1>Project Selection Portal</h1>
+</div>
+
+<input
+type="text"
+id="searchInput"
+class="search-box"
+placeholder="Search Project Title or Faculty Name..."
+onkeyup="searchProjects()"
+>
+
+<table id="projectTable">
+
+<thead>
+<tr>
+<th>S.No</th>
+<th>Faculty Name</th>
+<th>Project Title</th>
+<th>Selection</th>
+</tr>
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+
+</div>
+
+<div class="modal" id="formModal">
+
+<div class="modal-content">
+
+<span class="close" onclick="closeForm()">&times;</span>
+
+<h2>Project Registration</h2>
+
+<input id="faculty" readonly>
+<input id="project" readonly>
+
+<input id="reg1" placeholder="Register Number 1">
+<input id="name1" placeholder="Student Name 1">
+
+<input id="reg2" placeholder="Register Number 2">
+<input id="name2" placeholder="Student Name 2">
+
+<input id="reg3" placeholder="Register Number 3">
+<input id="name3" placeholder="Student Name 3">
+
+<button onclick="submitForm()">Submit</button>
+
+</div>
+</div>
+
+<script>
+
+const SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycbxsvlCbLRDqnqihNKnSPa40R2TzCEaJS0y2faAVr5GUuP66Pc4TfPlh_tdik9NxG0Oq/exec";
+
+const projects = [
+{faculty:"P. Nedumal Pugazhenthi",title:"Low-Power Smart Adaptive Filter for Portable Biomedical Devices"},
+{faculty:"P. Nedumal Pugazhenthi",title:"Machine Learning Based Adaptive Filter for ECG Signal Denoising"},
+{faculty:"Ms Sri Roshini R",title:"Nanozyme-Based Colorimetric Wound Infection Detection Patch"},
+{faculty:"Ms Sri Roshini R",title:"Green Synthesis Multi-Metal Nanoparticles for Broad Spectrum Antibacterial Action"},
+{faculty:"Mothi R",title:"Hybrid Signal Processing of EMG Signals for Automated Muscle Fatigue Assessment"},
+{faculty:"Mothi R",title:"Intelligent EMG Signal Analysis for Early Detection of Neuromuscular Disorders"},
+{faculty:"Ms. K. Vishnulakshmi",title:"Embedded-Based Real-Time Stress Detection System Using Heart Rate Variability (HRV)"},
+{faculty:"Ms. K. Vishnulakshmi",title:"IoT-Enabled Multimodal Physiological Signal Acquisition System for Stress Monitoring"},
+{faculty:"Dr. S. Praveen Chakkravarthy",title:"Radiology Insight AI™ AI Assistant for X-Ray, CT, and MRI Interpretation"},
+{faculty:"Dr. S. Praveen Chakkravarthy",title:"IoMT-Based Sepsis and Critical Event Prediction Platform"},
+{faculty:"Sundar R",title:"Wearable Smart Health Band for Heart Rate and Temperature Monitoring"},
+{faculty:"Sundar R",title:"Smart Posture Monitoring System Using Wearable Sensors"},
+{faculty:"Dr. S. Giriprasad",title:"Smart Pill Dispenser for Elderly Medication Management"},
+{faculty:"Dr. S. Giriprasad",title:"Wearable System for Real-Time Posture Monitoring and Correction"},
+{faculty:"Naveeth Kumar R",title:"Deep Learning-Based Real-Time Multi-Disease Diagnosis Using Wearable Biosensors"},
+{faculty:"Naveeth Kumar R",title:"Hybrid CNN-LSTM Model for Continuous Health Monitoring Using Multimodal Biomedical Signals"},
+{faculty:"Dr. T. Kannan",title:"IoT-Based Medicine Reminder and Alert System"},
+{faculty:"Dr. T. Kannan",title:"Smart Temperature and Heart Rate Monitoring System"},
+{faculty:"Dr. R. Thiruvengadam",title:"Design of CMOS Inverter-Based Pulse Signal Conditioner for Heart Rate Monitoring"},
+{faculty:"Dr. R. Thiruvengadam",title:"CMOS Schmitt Trigger for Heartbeat Pulse Detection"},
+{faculty:"M. Nirmala",title:"AR/VR for Biomedical Applications"},
+{faculty:"M. Nirmala",title:"ECG Anomaly Detection / Respiratory Rate Estimation"}
+];
+
+let selectedButton = null;
+
+const tbody = document.querySelector("#projectTable tbody");
+
+projects.forEach((p,index)=>{
+
+    let row=document.createElement("tr");
+
+    row.innerHTML=`
+    <td>${index+1}</td>
+    <td>${p.faculty}</td>
+    <td>${p.title}</td>
+    <td><button onclick="openForm(this)">Select</button></td>
+    `;
+
+    tbody.appendChild(row);
+
+});
+
+function openForm(btn){
+
+    selectedButton = btn;
+
+    let row = btn.closest("tr");
+
+    document.getElementById("faculty").value =
+    row.cells[1].innerText;
+
+    document.getElementById("project").value =
+    row.cells[2].innerText;
+
+    document.getElementById("formModal").style.display="block";
+}
+
+function closeForm(){
+
+    document.getElementById("formModal").style.display="none";
+}
+
+function submitForm(){
+
+    let data = {
+
+        faculty:document.getElementById("faculty").value,
+        project:document.getElementById("project").value,
+
+        reg1:document.getElementById("reg1").value.trim(),
+        name1:document.getElementById("name1").value.trim(),
+
+        reg2:document.getElementById("reg2").value.trim(),
+        name2:document.getElementById("name2").value.trim(),
+
+        reg3:document.getElementById("reg3").value.trim(),
+        name3:document.getElementById("name3").value.trim()
+
+    };
+
+    if(
+        !data.reg1 || !data.name1 ||
+        !data.reg2 || !data.name2 ||
+        !data.reg3 || !data.name3
+    ){
+        alert("Please fill all student details.");
+        return;
+    }
+
+    fetch(SCRIPT_URL,{
+        method:"POST",
+        mode:"no-cors",
+        body:JSON.stringify(data)
+    })
+    .then(()=>{
+
+        selectedButton.parentElement.innerHTML =
+        '<span class="locked">Already Selected</span>';
+
+        closeForm();
+
+        document.getElementById("reg1").value="";
+        document.getElementById("name1").value="";
+        document.getElementById("reg2").value="";
+        document.getElementById("name2").value="";
+        document.getElementById("reg3").value="";
+        document.getElementById("name3").value="";
+
+        alert("Project Registered Successfully");
+
+        setTimeout(loadLockedProjects,2000);
+
+    })
+    .catch(err=>{
+
+        console.error(err);
+        alert("Submission Failed");
+
+    });
+
+}
+
+function loadLockedProjects(){
+
+    const script = document.createElement("script");
+
+    script.src =
+        SCRIPT_URL +
+        "?callback=processLockedProjects&nocache=" +
+        new Date().getTime();
+
+    document.body.appendChild(script);
+
+}
+function processLockedProjects(lockedProjects){
+
+    console.log("Locked Projects:", lockedProjects);
+
+    const rows =
+    document.querySelectorAll("#projectTable tbody tr");
+
+    rows.forEach(row=>{
+
+        const project =
+        row.cells[2].innerText.trim();
+
+        if(lockedProjects.includes(project)){
+
+            row.cells[3].innerHTML =
+            '<span class="locked">Already Selected</span>';
+
+        }
+
+    });
+
+}
+
+function searchProjects(){
+
+    let input =
+    document.getElementById("searchInput")
+    .value.toLowerCase();
+
+    let rows =
+    document.querySelectorAll("#projectTable tbody tr");
+
+    rows.forEach(row=>{
+
+        let faculty =
+        row.cells[1].innerText.toLowerCase();
+
+        let project =
+        row.cells[2].innerText.toLowerCase();
+
+        if(
+            faculty.includes(input) ||
+            project.includes(input)
+        ){
+            row.style.display="";
+        }
+        else{
+            row.style.display="none";
+        }
+
+    });
+
+}
+
+window.addEventListener("load",()=>{
+
+    loadLockedProjects();
+
+});
+
+</script>
+
+</body>
+</html>
+
